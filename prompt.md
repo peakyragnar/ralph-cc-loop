@@ -248,6 +248,28 @@ git pull origin main
 - Keep changes focused and minimal
 - Follow existing code patterns
 
+### Edge Case Testing (Architecture-Driven)
+
+Before marking a story complete, check if the project's CLAUDE.md or README contains architectural patterns that require edge-case testing:
+
+| Pattern Keywords | Required Edge Case Test |
+|-----------------|------------------------|
+| "offline sync" OR "offline-first" OR "batch upload" OR "batch sync" | Test events/data arriving out of chronological order |
+| "idempotency" OR "idempotent" OR "concurrent" OR "race condition" | Test concurrent requests with duplicate keys/IDs |
+| "event-sourced" OR "event handler" OR "event-driven" OR "append-only" | Test events arriving before their dependencies (e.g., child before parent) |
+| "retry" OR "eventual consistency" OR "distributed" | Test partial failures and retry scenarios |
+
+**How to apply:**
+1. After implementing story tests (happy path), scan project CLAUDE.md/README for keywords
+2. If pattern found but corresponding edge-case test missing → add it before completing story
+3. If no keywords found → no additional tests required (normal flow)
+
+**Example:**
+- CLAUDE.md mentions "offline-first sync" → Add test for out-of-order event processing
+- No CLAUDE.md or no keywords → Complete story normally
+
+This ensures architectural complexity is tested without adding overhead to simple projects.
+
 ## Browser Testing (Best Effort for Frontend Stories)
 
 For stories that change UI, attempt browser verification:
