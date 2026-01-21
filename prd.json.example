@@ -4,6 +4,7 @@
   "branchName": "ralph/task-priority",
   "baseBranch": "main",
   "description": "Task Priority System - Add priority levels to tasks",
+  "testQualityNote": "All acceptance criteria should include test quality requirements: meaningful assertions (not just coverage), production-like environment (migrations, not create_all), integration tests with real dependencies, no flaky tests. Run /test-quality before starting to ensure test infrastructure is solid.",
   "githubRepo": "owner/repo",
   "githubIssues": [42],
   "plugins": {
@@ -29,7 +30,11 @@
       "acceptanceCriteria": [
         "Add priority column to tasks table: 'high' | 'medium' | 'low' (default 'medium')",
         "Generate and run migration successfully",
-        "Typecheck passes"
+        "Tests added with meaningful assertions (verify schema changes, not just coverage)",
+        "Tests use production-like environment (run migrations, not create_all/synchronize)",
+        "Integration tests verify database state changes",
+        "Typecheck passes",
+        "All tests pass (run 3x locally to catch flaky tests)"
       ],
       "files": ["db/schema.ts", "db/migrations/"],
       "priority": 1,
@@ -45,7 +50,11 @@
       "acceptanceCriteria": [
         "Each task card shows colored priority badge (red=high, yellow=medium, gray=low)",
         "Priority visible without hovering or clicking",
-        "Typecheck passes"
+        "Component tests verify badge rendering for all priority levels",
+        "Tests verify correct colors applied (not just that component renders)",
+        "Integration tests use real data (not all mocked)",
+        "Typecheck passes",
+        "All tests pass"
       ],
       "files": ["src/components/TaskCard.tsx"],
       "priority": 2,

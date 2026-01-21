@@ -211,6 +211,7 @@ Ralph includes 12 skills organized into four categories:
 | Skill | Purpose |
 |-------|---------|
 | `/qa-audit` | Production readiness audit with full remediation |
+| `/test-quality` | Analyze test suite quality and generate fix stories |
 | `/test-coverage` | Find untested code and generate tests |
 | `/a11y-audit` | WCAG accessibility audit and remediation |
 | `/perf-audit` | Performance profiling and optimization |
@@ -236,6 +237,175 @@ claude /review-prs --auto-merge --dependabot-only
 claude /qa-audit ~/Projects/my-app --env staging
 claude /deps-update ~/Projects/my-app
 claude /test-coverage ~/Projects/my-app
+claude /test-quality ~/Projects/my-app
+```
+
+## Test Quality Workflow (Recommended)
+
+**Problem**: Tests can pass while providing false confidence. Examples:
+- Tests use `create_all()` instead of migrations → test DB doesn't match production
+- Tests have no assertions → always pass
+- Tests mock everything → don't test real code
+- Flaky tests → reduce CI/CD confidence
+
+**Solution**: Run `/test-quality` to systematically improve test reliability.
+
+### Workflow
+
+**1. Analyze Test Suite**
+```bash
+# Quick analysis
+claude /test-quality ~/Projects/my-app
+
+# Thorough analysis (detects flaky tests by running suite multiple times)
+claude /test-quality ~/Projects/my-app --run-tests
+```
+
+**Output**:
+- `test-quality-prd.json` - Prioritized fix stories
+- `TEST_QUALITY_REPORT.md` - Detailed findings
+
+**2. Fix Issues with Ralph**
+```bash
+./ralph.sh ~/Projects/my-app 10 test-quality-prd.json
+```
+
+Ralph will systematically fix issues:
+- Replace `create_all()` with migrations
+- Add missing assertions
+- Remove excessive mocking
+- Fix flaky tests
+- Add error case tests
+
+**3. Verify Improvements**
+```bash
+# Re-run analysis
+claude /test-quality ~/Projects/my-app
+
+# Should show:
+# ✅ No critical issues
+# ✅ Test environment matches production
+# ✅ All tests have assertions
+```
+
+### When to Use
+
+**Before Feature Development** (Recommended):
+```bash
+# 1. Fix test quality first
+claude /test-quality ~/Projects/my-app
+./ralph.sh ~/Projects/my-app 10 test-quality-prd.json
+
+# 2. Then implement features with confidence
+./ralph.sh ~/Projects/my-app 20 feature-prd.json
+```
+
+**After Finding Production Bugs**:
+```bash
+# Analyze why tests didn't catch the bug
+claude /test-quality ~/Projects/my-app
+# Fix test infrastructure
+./ralph.sh ~/Projects/my-app 10 test-quality-prd.json
+```
+
+**Periodic Maintenance**:
+```bash
+# Monthly test quality check
+claude /test-quality ~/Projects/my-app
+```
+
+### What Gets Analyzed
+
+The skill works across all tech stacks (Python, JavaScript, Go, Ruby, etc.) and detects:
+
+**Critical Issues** (Priority 1-2):
+- Environment mismatch (test DB ≠ production DB)
+- Tests with no assertions
+- Tests that mock everything
+- Flaky tests
+
+**High Priority** (Priority 3-5):
+- Low assertion density
+- Hardcoded test data
+- Missing error case tests
+- Test execution order dependencies
+
+**Medium Priority** (Priority 10-20):
+- Missing integration tests
+- No regression tests for known bugs
+- Test duplication
+
+### Technology-Agnostic
+
+The skill automatically detects:
+- **Project tooling**: uv, poetry, npm, yarn, go, bundler
+- **Test framework**: pytest, Jest, Go testing, RSpec
+- **Migrations**: Alembic, TypeORM, golang-migrate, ActiveRecord
+
+All generated stories use the correct tooling commands (e.g., `uv run pytest` not `pytest`).
+
+### Example Output
+
+**TEST_QUALITY_REPORT.md**:
+```markdown
+# Test Quality Analysis Report
+
+## Summary
+- Test Framework: pytest
+- Total Tests: 47
+- Critical Issues: 3 🔴
+- High Priority Issues: 7 🟠
+
+## Critical Issues 🔴
+
+### ENV-001: Test environment doesn't match production
+**Location**: `tests/conftest.py:25`
+**Impact**: Tests use Base.metadata.create_all() bypassing Alembic
+**Risk**: Enum bug wasn't caught because test DB matched buggy models
+
+### ASSERT-001: 12 tests have no assertions
+**Impact**: Tests always pass, providing false confidence
+```
+
+**test-quality-prd.json** (Ralph-compatible):
+```json
+{
+  "stories": [
+    {
+      "id": "TQ-ENV-001",
+      "title": "Fix test environment to use Alembic migrations",
+      "acceptanceCriteria": [
+        "Read CLAUDE.md to understand project conventions",
+        "Replace create_all() with: uv run alembic upgrade head",
+        "Verify tests pass with production-like schema"
+      ],
+      "priority": 1
+    }
+  ]
+}
+```
+
+### Best Practices
+
+**Include Test Quality in Acceptance Criteria**:
+```json
+{
+  "acceptanceCriteria": [
+    "Feature works as described",
+    "Tests added with meaningful assertions (not just coverage)",
+    "Tests use production-like environment (migrations, not create_all)",
+    "Integration tests added for critical paths",
+    "No flaky tests (run 10x locally, all pass)"
+  ]
+}
+```
+
+**Run Before Major Releases**:
+```bash
+# Pre-release checklist
+claude /test-quality ~/Projects/my-app
+./ralph.sh ~/Projects/my-app 10 test-quality-prd.json
+claude /qa-audit ~/Projects/my-app --env staging
 ```
 
 ## Scheduling Ralph (macOS launchd)
