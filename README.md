@@ -3,10 +3,11 @@
 </p>
 
 <p align="center">
-  <strong>v2.1.0</strong> ·
+  <strong>v2.2.0</strong> ·
   <a href="#skills">12 Skills</a> ·
   <a href="#quick-start">Quick Start</a> ·
-  <a href="docs/ralph-comparison.md">vs Ralph Wiggum</a>
+  <a href="docs/ralph-comparison.md">vs Ralph Wiggum</a> ·
+  <a href="CHANGELOG.md">Changelog</a>
 </p>
 
 # Ralph for Claude Code CLI
@@ -14,6 +15,25 @@
 An autonomous AI agent loop that runs Claude Code CLI repeatedly until all PRD items are complete.
 
 This is a fork of [Ralph](https://github.com/snarktank/ralph) adapted for **Claude Code CLI** instead of Amp.
+
+## What's New in v2.2.0 🎉
+
+**Architecture-Driven Edge Case Testing** - Ralph now automatically detects architectural patterns in your project documentation and adds corresponding edge-case tests:
+
+- **Offline sync/batch uploads** → Tests out-of-order events
+- **Idempotency/concurrency** → Tests race conditions
+- **Event-sourcing** → Tests missing dependencies
+- **Distributed systems** → Tests partial failures
+
+**How it works:** After implementing happy-path tests, Ralph scans your CLAUDE.md or README for pattern keywords. If found, it automatically adds edge-case tests before marking the story complete.
+
+**Benefits:**
+- ✅ Catches real-world bugs (race conditions, offline sync issues, missing dependencies)
+- ✅ Zero overhead for simple CRUD apps (only activates when patterns detected)
+- ✅ General-purpose (works for any project)
+- ✅ Simple keyword matching (no complex logic)
+
+See [CHANGELOG.md](CHANGELOG.md) for full details.
 
 ## Quick Start
 
@@ -167,8 +187,8 @@ To use the skills as slash commands, install the plugin:
 claude plugin validate ~/tools/ralph-cc-loop
 
 # Install globally (copy to Claude plugins cache)
-mkdir -p ~/.claude/plugins/cache/local/ralph-claude-code/2.1.0
-cp -R ~/tools/ralph-cc-loop/.claude-plugin/* ~/.claude/plugins/cache/local/ralph-claude-code/2.1.0/
+mkdir -p ~/.claude/plugins/cache/local/ralph-claude-code/2.2.0
+cp -R ~/tools/ralph-cc-loop/.claude-plugin/* ~/.claude/plugins/cache/local/ralph-claude-code/2.2.0/
 
 # Add to installed plugins
 # (Or restart Claude Code and use --plugin-dir flag once)
